@@ -6513,7 +6513,7 @@ fn set_headroom_banner_open(state: State<'_, AppState>, open: bool) {
 
 #[tauri::command]
 fn get_app_version() -> String {
-    updater::CURRENT_VERSION.to_string()
+    updater::XIAOHEI_VERSION.to_string()
 }
 
 #[tauri::command]

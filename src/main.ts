@@ -7260,10 +7260,7 @@ let updateToastHasNotes = false;
 let updateToastDomBound = false;
 
 function openUpdateChangelogUrl(): void {
-  const url =
-    latestUpdateInfo?.changelogUrl ||
-    latestUpdateInfo?.releaseUrl ||
-    'https://github.com/Herrrden/KuroCat-Xiaohei/releases/latest';
+  const url = 'https://github.com/Herrrden/KuroCat-Xiaohei/releases/latest';
   if (isTauriRuntime) {
     void invoke('open_release_page', { url });
   } else {
@@ -7488,49 +7485,9 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
   }
 }
 
-async function triggerInstallUpdate(): Promise<void> {
-  if (updateBusy || !latestUpdateInfo || !latestUpdateInfo.hasUpdate) return;
-  updateBusy = true;
+function triggerManualUpdateCheck(): void {
   closeContextMenu();
-  showUpdateToast(`⏳ 正在下载 v${latestUpdateInfo.latestVersion}...`, { busy: true });
-  setUpdateHint('下载中...', 'ready');
-  try {
-    await invoke('install_update', { info: latestUpdateInfo });
-  } catch (err) {
-    updateBusy = false;
-    const msg = typeof err === 'string' ? err : String(err);
-    setUpdateHint('更新失败', 'error');
-    showUpdateToast(`⚠ ${msg}`, { showOpen: true, autoHideMs: 6500 });
-  }
-}
-
-async function triggerManualUpdateCheck(): Promise<void> {
-  if (updateBusy) return;
-  // If we already know an update is ready, clicking the menu item immediately starts installing it!
-  if (latestUpdateInfo?.hasUpdate && latestUpdateInfo.downloadUrl) {
-    await triggerInstallUpdate();
-    return;
-  }
-  updateBusy = true;
-  setUpdateHint(t('menu.checking_short'));
-  closeContextMenu();
-  showUpdateToast(t('toast.checking'), { busy: true });
-  try {
-    const info = await invoke<UpdateInfo>('check_for_update');
-    handleUpdateProgressEvent(
-      {
-        stage: info.hasUpdate ? 'available' : 'up_to_date',
-        message: info.hasUpdate
-          ? t('toast.available', { ver: info.latestVersion })
-          : t('toast.up_to_date', { ver: info.currentVersion }),
-        info,
-      },
-      true,
-    );
-  } catch (err) {
-    const msg = typeof err === 'string' ? err : String(err);
-    handleUpdateProgressEvent({ stage: 'error', message: msg, info: null }, true);
-  }
+  openUpdateChangelogUrl();
 }
 
 async function bootstrap(): Promise<void> {
@@ -7963,7 +7920,7 @@ async function bootstrap(): Promise<void> {
 
   btnToastInstallEl.addEventListener('click', (e) => {
     e.stopPropagation();
-    void triggerInstallUpdate();
+    openUpdateChangelogUrl();
   });
 
   btnToastUnlockEl.addEventListener('click', (e) => {
@@ -10312,7 +10269,7 @@ async function bootstrap(): Promise<void> {
         void createDesktopShortcut();
         break;
       case 'check-update':
-        void triggerManualUpdateCheck();
+        triggerManualUpdateCheck();
         break;
       case 'open-tail-picker':
         void openTailPicker();

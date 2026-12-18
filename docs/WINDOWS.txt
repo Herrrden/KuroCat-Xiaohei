@@ -14,6 +14,8 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 为显示动作，应用会接收系统键鼠事件。分享屏幕前可关闭按键气泡。
 新配置默认关闭开机启动和 MCP。设置位于 %APPDATA%\KuroCat-Xiaohei。
+请通过小黑专版菜单中的「检查更新」前往本项目的发布页。
+官方 KuroCat 的更新包不含专版的键鼠动画，请勿用它覆盖此程序。
 这是未签名的社区构建，下载后请核对发布页上的 SHA-256。
 
 基于 qianyiai/KuroCat v5.2.5，遵循附带的 MIT 许可。

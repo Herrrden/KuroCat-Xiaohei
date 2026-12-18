@@ -2923,15 +2923,10 @@ async function bootstrap(): Promise<void> {
         case 'check-update':
           void triggerManualUpdateCheck();
           break;
-        case 'open-update-changelog': {
-          const url =
-            cachedUpdateInfo?.changelogUrl ||
-            cachedUpdateInfo?.releaseUrl ||
-            'https://github.com/Herrrden/KuroCat-Xiaohei/releases/latest';
-          void invoke('open_release_page', { url });
+        case 'open-update-changelog':
+          void triggerManualUpdateCheck();
           closeMenu();
           break;
-        }
         case 'quit':
           void invoke('quit_app');
           break;

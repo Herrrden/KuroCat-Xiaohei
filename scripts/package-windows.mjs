@@ -1,10 +1,12 @@
 // Run from the repository root after building the desktop target.
 import {createHash} from 'node:crypto';
-import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {homedir, tmpdir} from 'node:os';
+import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
+
+import {copyLicenses} from './licenses.mjs';
 
 const target=process.argv[2] || 'x86_64-pc-windows-msvc';
 assert.match(target,/^x86_64-pc-windows-(gnu|msvc)$/);
@@ -12,7 +14,7 @@ const root=resolve('src-tauri','target',target,'release');
 const name='KuroCat-Xiaohei';
 const staging=mkdtempSync(join(tmpdir(),'kurocat-package-'));
 const folder=join(staging,name);
-mkdirSync(join(folder,'licenses'),{recursive:true});
+mkdirSync(folder);
 function checkPe(path,dll){
   const data=readFileSync(path);
   assert.equal(data.toString('ascii',0,2),'MZ');
@@ -34,33 +36,8 @@ for (const [src,dest] of [
   checkPe(join(root,src),src.endsWith('.dll'));
   copyFileSync(join(root,src),join(folder,dest));
 }
-for(const [src,dest] of [
-  ['LICENSE','LICENSE.txt'],
-  ['docs/WINDOWS.txt','README.txt'],
-  ['src/assets/audio/piano/ATTRIBUTION.txt','licenses/Piano.txt'],
-  ['src/assets/dafeiyu/LICENSE-MIT.txt','licenses/BigFish.txt'],
-  ['node_modules/three/LICENSE','licenses/Three.txt'],
-  ['node_modules/three-webgl1/LICENSE','licenses/Three-WebGL1.txt'],
-  ['node_modules/@tauri-apps/api/LICENSE-MIT','licenses/Tauri-API.txt'],
-]) copyFileSync(src,join(folder,dest));
-const tree=execFileSync('cargo',['tree','--locked','--offline','--manifest-path','src-tauri/Cargo.toml','--target',target,'--edges','normal','--prefix','none','--format','{p}|{l}'],{encoding:'utf8'});
-const source=join(process.env.CARGO_HOME||join(homedir(),'.cargo'),'registry','src');
-const regs=readdirSync(source).map(n=>join(source,n));
-const lines=new Set(tree.split(/\r?\n/).map(s=>s.replace(/ \(\*\)$/,'')));
-let notices='Third-party Rust dependencies\n';
-for(const line of [...lines].sort()){
-  const match=line.match(/^([a-zA-Z0-9_-]+) v([^ |]+)\|(.*)$/);
-  if(!match)continue;
-  const [,id,version,license]=match;
-  const pkg=regs.map(p=>join(p,id+'-'+version)).find(existsSync);
-  notices+='\n--- '+id+' '+version+' | '+license+' | https://crates.io/crates/'+id+'/'+version+' ---\n';
-  if(!pkg)continue;
-  for(const file of readdirSync(pkg).filter(n=>/^(licen[sc]e|copying|notice)([.-](mit|apache(-2.0)?|bsd|isc|zlib))?(\.(md|txt))?$/i.test(n))){
-    const text=readFileSync(join(pkg,file),'utf8');
-    notices+=text.trim()+'\n';
-  }
-}
-writeFileSync(join(folder,'licenses','Rust.txt'),notices);
+copyLicenses(folder, [target]);
+copyFileSync('docs/WINDOWS.txt',join(folder,'README.txt'));
 if(process.env.LLVM_MINGW_LICENSE && target.endsWith('-gnu')){
   copyFileSync(process.env.LLVM_MINGW_LICENSE,join(folder,'licenses','LLVM-MinGW.txt'));
 }

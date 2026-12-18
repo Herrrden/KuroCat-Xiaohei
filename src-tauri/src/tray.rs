@@ -933,7 +933,7 @@ fn build_tray_menu(
         tf(
             lang,
             "tray.check_update",
-            &[("ver", crate::updater::CURRENT_VERSION.to_string())],
+            &[("ver", crate::updater::XIAOHEI_VERSION.to_string())],
         ),
         true,
         None::<&str>,

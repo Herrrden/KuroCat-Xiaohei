@@ -12,6 +12,7 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "test": "node scripts/check-keys.mjs",
+    "build:mac": "npm test && tauri build --target universal-apple-darwin --bundles app --ci && node scripts/package-macos.mjs",
     "build:win": "npm test && tauri build --ci --no-bundle --target x86_64-pc-windows-msvc && node scripts/package-windows.mjs"
   },
   "dependencies": {
