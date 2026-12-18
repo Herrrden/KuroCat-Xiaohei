@@ -1,0 +1,22 @@
+KuroCat Xiaohei · Windows 10 / 11 x64
+
+完整解压文件夹，然后双击 KuroCat-Xiaohei.exe。
+若压缩包附带 WebView2Loader.dll，请将它保留在程序旁。
+若提示缺少 WebView2 Runtime，请从 Microsoft 安装。
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+第一次启动会自动选中小黑。可在托盘菜单中更改大小、朝向和按键气泡。
+按 Alt + Shift + P 暂停或恢复。进入钢琴厅后可按 Esc 退出普通演奏。
+默认键盘朝向小黑，Q 在屏幕右侧，P 在左侧。
+
+试试先按 P、Q，再边移动鼠标边敲键，最后停下鼠标继续敲键。
+尾巴会先打字，再去控制鼠标，两只前爪接手，最后交回尾巴。
+
+为显示动作，应用会接收系统键鼠事件。分享屏幕前可关闭按键气泡。
+新配置默认关闭开机启动和 MCP。设置位于 %APPDATA%\KuroCat-Xiaohei。
+这是未签名的社区构建，下载后请核对发布页上的 SHA-256。
+
+基于 qianyiai/KuroCat v5.2.5，遵循附带的 MIT 许可。
+罗小黑与嘿咻为同人创作题材，角色权利归原权利人。
+钢琴采样、大肥鱼运行时素材和第三方组件的声明见 licenses 目录。
+https://github.com/Herrrden/KuroCat-Xiaohei
